@@ -234,7 +234,7 @@ while((V_controle > V309_pu_lim_superior or V_controle < V309_pu_lim_inferior) a
     
     if (modo_309 == 1 or (modo_309 == 2 and I45.real < 0)): 
         # print('Modo cogeração')
-        V_controle = abs(V_CCI[6-1])
+        V_controle = abs(V_CCI[5-1])
         txt = 'V_controle: {:.4f} | V_lim_inferior: {:.4f} | V_lim_superior: {:.4f}'
         print(txt.format(V_controle, V309_pu_lim_inferior, V309_pu_lim_superior))
         if (V_controle < V309_pu_lim_inferior and abs(I45) > corrente_insensibilidade_pu):
@@ -288,6 +288,10 @@ else:
     # # print('cont comutações: ' , j, ' Tap: ', tap, ' a: ', a)
     # print('------------------------')
     
+txt = "[B1={:.4f}, B2={:.4f}, B3={:.4f}, B4={:.4f}, B5={:.4f}, B6={:.4f}, B7={:.4f}, B8={:.4f}, B9={:.4f}] "
+V_CCI = V_CCI * Vbase   
+print(txt.format(abs(V_CCI[0]), abs(V_CCI[1]), abs(V_CCI[2]), abs(V_CCI[3]), abs(V_CCI[4]), abs(V_CCI[5]), abs(V_CCI[6]), abs(V_CCI[7]), abs(V_CCI[8])))
+
 
 txt = "[Z12={:.4f}, Z23={:.4f}, Z34={:.4f}, Z45={:.4f}, Z56={:.4f}, Z67={:.4f}, Z78={:.4f}, Z89={:.4f}, Z910={:.4f}] "
     
