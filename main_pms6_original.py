@@ -122,11 +122,11 @@ while((V_controle > V309_pu_lim_superior or V_controle < V309_pu_lim_inferior) a
         I34 = (I45) * a
         V_PMS[3-1] = V_PMS[4-1] + Z34 * I34
         
-        I3 = ((PMS_6_SMax_pu[3-1] - S_max_GD_SaoCarlos_pu * indice_GD_On_SaoCarlos) / V_PMS[3-1]).conjugate() #carga da barra 3
+        I3 = ((PMS_6_SMax_pu[3-1]) / V_PMS[3-1]).conjugate() #carga da barra 3
         I23 = I3 + I34
         V_PMS[2-1] = V_PMS[3-1] + Z23 * I23
         
-        I2 = (PMS_6_SMax_pu[2-1] / V_PMS[2-1]).conjugate() #carga da barra 2
+        I2 = ((PMS_6_SMax_pu[2-1] - S_max_GD_SaoCarlos_pu * indice_GD_On_SaoCarlos)/ V_PMS[2-1]).conjugate() #carga da barra 2
         I12 = I2 + I23
         V_PMS[1-1] = V_PMS[2-1] + Z12 * I12
     

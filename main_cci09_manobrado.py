@@ -101,25 +101,26 @@ CCI_9_Smax_pu = CCI_9_Smax / Sbase
 
 # aplicando um fator de redução da carga pra ficar mais típico
 # cargas estão concentradas e para levar o alimentador para carga leve
-indice_reducao_PMS = 0.8
+indice_reducao_PMS = 0.4
 PMS_6_SMax_pu = PMS_6_SMax_pu * indice_reducao_PMS
 PMS_6_Smax = PMS_6_Smax * indice_reducao_PMS
 
-indice_GD_On_PlanaltoAlegre = 0.1
-indice_GD_On_Barra7 = 0.1
-indice_GD_On_SaoCarlos = 0.0
+indice_GD_On_PlanaltoAlegre = 0.
+indice_GD_On_Barra7 = 0.
+indice_GD_On_SaoCarlos = 0.
 
 
-indice_reducao_CCI = 0.8
+indice_reducao_CCI = 0.55
+CCI_9_Smax = CCI_9_Smax * indice_reducao_CCI
 CCI_9_Smax_pu = CCI_9_Smax_pu * indice_reducao_CCI
 
-indice_GD_On_Caxambu = 0.0
+indice_GD_On_Caxambu = 0.
 
 
 # print(PMS_6_Smax)
 # print(PMS_6_SMax_pu)
 
-modo_309 = 1 # 1 = cogeração e 2 = bidirecional
+modo_309 = 2 # 1 = cogeração e 2 = bidirecional
 if (modo_309 == 1): print("Modo Cogeração")
 elif(modo_309 == 2): print("Modo bidirecional")
 
@@ -140,27 +141,29 @@ while((V_controle > V309_pu_lim_superior or V_controle < V309_pu_lim_inferior) a
     while (erro > 0.0001 and i <= 100):    
         i = i + 1
         
-        # I2 = ((PMS_6_SMax_pu[2-1] - S_max_GD_SaoCarlos_pu * indice_GD_On_SaoCarlos) / V_CCI[9-1]).conjugate()
-        # I23 = I2
-        # V_CCI[8-1] = V_CCI[9-1] + I23 * Z23
+        I2 = ((PMS_6_SMax_pu[2-1] - S_max_GD_SaoCarlos_pu * indice_GD_On_SaoCarlos) / V_CCI[9-1]).conjugate()
+        I23 = I2
+        V_CCI[8-1] = V_CCI[9-1] + I23 * Z23
         
-        I34 = ((PMS_6_SMax_pu[3-1] - S_max_GD_SaoCarlos_pu * indice_GD_On_SaoCarlos) / V_CCI[8-1]).conjugate()
+        I34 = ((PMS_6_SMax_pu[3-1]) / V_CCI[8-1]).conjugate() + I23
         V_CCI[7-1] = V_CCI[8] + I34 * Z34
         
         I45 = I34 / a
-        V_CCI[6-1] = V_CCI[7-1] * a
+        V_CCI[5-1] = V_CCI[7-1] * a
         
-        I5 = ((PMS_6_SMax_pu[6-1] - S_max_GD_PlanaltoAlegre_pu * indice_GD_On_PlanaltoAlegre) / V_CCI[6-1]).conjugate()
-        I56 = I5
-        V_CCI[5-1] = V_CCI[6-1] - Z56 * I56
+        I6 = ((PMS_6_SMax_pu[6-1] - S_max_GD_PlanaltoAlegre_pu * indice_GD_On_PlanaltoAlegre) / V_CCI[6-1]).conjugate()
+        I56 = I6
+        V_CCI[6-1] = V_CCI[5-1] - Z56 * I56
         
         I57 = I56 + I45
-        V_CCI[4-1] = V_CCI[6-1] + Z57 * I57
+        V_CCI[4-1] = V_CCI[5-1] + Z57 * I57
         
-        I78 = I57 + ((PMS_6_SMax_pu[7-1])/ V_CCI[4-1]).conjugate()
+        I78 = I57 + ((PMS_6_SMax_pu[7-1] - S_max_GD_Barra7_pu * indice_GD_On_Barra7) / V_CCI[4-1]).conjugate()
         V_CCI[3-1] = V_CCI[4-1]
-        
-        I89 = I78
+
+        #I8 = ((CCI_9_Smax_pu[3-1]) / V_CCI[3-1]).conjugate()
+        I8 = 0
+        I89 = I78 + I8
         V_CCI[2-1] = V_CCI[3-1] + I89 * Z89
         
         I9 = ((CCI_9_Smax_pu[2-1] - S_max_GD_Caxambu_pu * indice_GD_On_Caxambu) / V_CCI[2-1]).conjugate()
@@ -214,7 +217,7 @@ while((V_controle > V309_pu_lim_superior or V_controle < V309_pu_lim_inferior) a
     
         txt = "[B1={:.4f}, B2={:.4f}, B3={:.4f}, B4={:.4f}, B5={:.4f}, B6={:.4f}, B7={:.4f}, B8={:.4f}] "
         
-        print(txt.format(abs(V_CCI[0]), abs(V_CCI[1]), abs(V_CCI[2]), abs(V_CCI[3]), abs(V_CCI[4]), abs(V_CCI[5]), abs(V_CCI[6]), abs(V_CCI[7])))
+        # print(txt.format(abs(V_CCI[0]), abs(V_CCI[1]), abs(V_CCI[2]), abs(V_CCI[3]), abs(V_CCI[4]), abs(V_CCI[5]), abs(V_CCI[6]), abs(V_CCI[7]), abs(V_CCI[8])))
         
         f_correcao = abs(V301_pu) / abs(V_CCI[1-1])
         erro = abs(f_correcao - 1)
@@ -224,9 +227,9 @@ while((V_controle > V309_pu_lim_superior or V_controle < V309_pu_lim_inferior) a
     # print("I45 ", I45, abs(I45), np.angle(I45))
     if (I45.real < 0): print('Fluxo direto')
     elif(I45.real > 0): print('Fluxo reverso')
-    txt = "[B1={:.4f}, B2={:.4f}, B3={:.4f}, B4={:.4f}, B5={:.4f}, B6={:.4f}, B7={:.4f}, B8={:.4f}] "
+    txt = "[B1={:.4f}, B2={:.4f}, B3={:.4f}, B4={:.4f}, B5={:.4f}, B6={:.4f}, B7={:.4f}, B8={:.4f}, B9={:.4f}] "
     
-    print(txt.format(abs(V_CCI[0]), abs(V_CCI[1]), abs(V_CCI[2]), abs(V_CCI[3]), abs(V_CCI[4]), abs(V_CCI[5]), abs(V_CCI[6]), abs(V_CCI[7])))
+    print(txt.format(abs(V_CCI[0]), abs(V_CCI[1]), abs(V_CCI[2]), abs(V_CCI[3]), abs(V_CCI[4]), abs(V_CCI[5]), abs(V_CCI[6]), abs(V_CCI[7]), abs(V_CCI[8])))
     
     
     if (modo_309 == 1 or (modo_309 == 2 and I45.real < 0)): 
@@ -285,7 +288,22 @@ else:
     # # print('cont comutações: ' , j, ' Tap: ', tap, ' a: ', a)
     # print('------------------------')
     
+
+txt = "[Z12={:.4f}, Z23={:.4f}, Z34={:.4f}, Z45={:.4f}, Z56={:.4f}, Z67={:.4f}, Z78={:.4f}, Z89={:.4f}, Z910={:.4f}] "
+    
+print(txt.format(abs(np.real(Z12)), abs(np.real(Z23)), abs(np.real(Z34)), abs(np.real(Z45)), abs(np.real(Z56)), abs(np.real(Z57)), abs(np.real(Z78)), abs(np.real(Z89)), abs(np.real(Z910))))
+print(txt.format(abs(np.imag(Z12)), abs(np.imag(Z23)), abs(np.imag(Z34)), abs(np.imag(Z45)), abs(np.imag(Z56)), abs(np.imag(Z57)), abs(np.imag(Z78)), abs(np.imag(Z89)), abs(np.imag(Z910))))
+
+
+txt = "[CCI_9_Smax_pu_barra1={:.4f}, CCI_9_Smax_pu_barra2={:.4f}, CCI_9_Smax_pu_barra3={:.4f}] "
+print(txt.format(abs(np.real(CCI_9_Smax[0])), abs(np.real(CCI_9_Smax[1])), abs(np.real(CCI_9_Smax[2]))))
+print(txt.format(abs(np.imag(CCI_9_Smax[0])), abs(np.imag(CCI_9_Smax[1])), abs(np.imag(CCI_9_Smax[2]))))
 # np.array([Z2-Z1, Z3-Z2, Z4-Z3, Z5-Z4, Z6-Z4])
+print('-------')
+print(PMS_6_Smax)
+print('-------')
+print(CCI_9_Smax)
+print('-------')
 
 # np.array([[0, 0, 0], [0, 1, 0]])
 
