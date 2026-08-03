@@ -75,13 +75,13 @@ PMS_6_SMax_pu = PMS_6_Smax / Sbase
 
 # aplicando um fator de redução da carga pra ficar mais típico
 # cargas estão concentradas e para levar o alimentador para carga leve
-indice_reducao_PMS = 0.4
+indice_reducao_PMS = 1
 PMS_6_SMax_pu = PMS_6_SMax_pu * indice_reducao_PMS
 PMS_6_Smax = PMS_6_Smax * indice_reducao_PMS
 
-indice_GD_On_PlanaltoAlegre = 0.5
-indice_GD_On_Barra7 = 0.5
-indice_GD_On_SaoCarlos = 0.4
+indice_GD_On_PlanaltoAlegre = 0
+indice_GD_On_Barra7 = 0
+indice_GD_On_SaoCarlos = 0.3
 
 
 # print(PMS_6_Smax)
@@ -122,7 +122,7 @@ while((V_controle > V309_pu_lim_superior or V_controle < V309_pu_lim_inferior) a
         I34 = (I45) * a
         V_PMS[3-1] = V_PMS[4-1] + Z34 * I34
         
-        I3 = (PMS_6_SMax_pu[3-1] / V_PMS[3-1]).conjugate() #carga da barra 3
+        I3 = ((PMS_6_SMax_pu[3-1] - S_max_GD_SaoCarlos_pu * indice_GD_On_SaoCarlos) / V_PMS[3-1]).conjugate() #carga da barra 3
         I23 = I3 + I34
         V_PMS[2-1] = V_PMS[3-1] + Z23 * I23
         

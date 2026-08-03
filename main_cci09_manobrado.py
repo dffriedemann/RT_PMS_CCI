@@ -144,7 +144,7 @@ while((V_controle > V309_pu_lim_superior or V_controle < V309_pu_lim_inferior) a
         # I23 = I2
         # V_CCI[8-1] = V_CCI[9-1] + I23 * Z23
         
-        I34 = (PMS_6_SMax_pu[3-1] / V_CCI[8-1]).conjugate()
+        I34 = ((PMS_6_SMax_pu[3-1] - S_max_GD_SaoCarlos_pu * indice_GD_On_SaoCarlos) / V_CCI[8-1]).conjugate()
         V_CCI[7-1] = V_CCI[8] + I34 * Z34
         
         I45 = I34 / a
